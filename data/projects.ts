@@ -2663,15 +2663,60 @@ export const urja: Project = {
 };
 
 /**
- * The full 16-record collection (TKT-15; Campfire Board added by TASK-124, Slag City by TASK-129, The Shravan's Round by TASK-243,
- * Urja by TASK-248; Cubicle and Dino Arcade removed by TASK-355): 13 personal builds + 3 professional-experience entries.
+ * Saha — a restaurant QR-ordering prototype, co-built with Shivali, Dec 2026. Built from a generic
+ * ordering-app assignment brief that names no real restaurant or user and calls its own problem
+ * statements unvalidated hypotheses. Live deployment and a private repo exist; no usage metrics,
+ * interviews or discovery were run, so none are claimed. CONTENT_INVENTORY §8.16.
+ */
+export const saha: Project = {
+  slug: "saha",
+  name: "Saha",
+  tagline: "A restaurant QR-ordering prototype — scan, browse, order, from the table.",
+  category: "personal",
+  tags: ["Food-tech", "Ordering"],
+  filters: ["experiments"],
+  status: "prototype",
+  statusLabel: "Prototype · private repo",
+  statusAsOf: "2026-12-08",
+  gridSize: "small",
+  icon: "QrCode",
+  role: "Co-built · PM, design and build split with Shivali",
+  dates: { start: "2026-12" },
+  duration: "Dec 2026",
+  links: {
+    live: "https://saha-wheat.vercel.app",
+    github: "https://github.com/teenytinybot/saha",
+    repoPublic: false,
+  },
+  hero: {},
+  metrics: [],
+  overview: {
+    thirtySecond: [
+      "Saha is a restaurant QR-ordering prototype: a guest scans a table's QR code, browses the menu and places an order from their phone, while staff see tables and incoming orders on a floor view. Built from a generic ordering-app assignment brief that names no real restaurant or user.",
+      "Co-built with Shivali in a month — PM, design and build split between them. Live and working, but a prototype only: no restaurant has used it, and no usage data, interviews or field research exist for it.",
+    ],
+    deepDive: false,
+  },
+  chapters: EMPTY_CHAPTERS,
+  thinking: [],
+  learnings: [],
+  sources: [
+    { id: "SAHA-LIVE", label: "Saha live deployment", ref: "saha-wheat.vercel.app, observed 2026-12-08: guest ordering flow, staff table view, screenshots", inventory: "§8.16" },
+    { id: "SAHA-REPO", label: "Saha repository", ref: "github.com/teenytinybot/saha (private), observed 2026-12-08: build dates, prototype status", inventory: "§8.16" },
+  ],
+};
+
+/**
+ * The full 17-record collection (TKT-15; Campfire Board added by TASK-124, Slag City by TASK-129, The Shravan's Round by TASK-243,
+ * Urja by TASK-248, Saha added without a Campfire ticket (unregistered repo); Cubicle and Dino Arcade removed by TASK-355):
+ * 14 personal builds + 3 professional-experience entries.
  * Featured trio (rank 1/2/3, TASK-133): RailCite (large, the anchor) · Slag City · Campfire Board. Exactly one
- * `gridSize:'large'` (railcite). TeachSpark and Nuptis → Velora stay on the Portfolio page and in `/work`. `generateStaticParams` builds a `/work/<slug>` page for the 13
+ * `gridSize:'large'` (railcite). TeachSpark and Nuptis → Velora stay on the Portfolio page and in `/work`. `generateStaticParams` builds a `/work/<slug>` page for the 14
  * personal builds only; professional entries render inline on `/work` (TKT-17), no case-study page.
  */
 export const projects: Project[] = [
-  // personal builds (13) — the M-005 case studies first, then the deep dives, then the card-depth builds
-  // (newest record last: Campfire Board, TASK-124; Slag City, TASK-129; The Shravan's Round, TASK-243; Urja, TASK-248)
+  // personal builds (14) — the M-005 case studies first, then the deep dives, then the card-depth builds
+  // (newest record last: Campfire Board, TASK-124; Slag City, TASK-129; The Shravan's Round, TASK-243; Urja, TASK-248; Saha)
   teachspark,
   railcite,
   velora,
@@ -2685,6 +2730,7 @@ export const projects: Project[] = [
   slagCity,
   shravansRound,
   urja,
+  saha,
   // professional experience (3)
   marsArModernization,
   cloudModernizationPrograms,

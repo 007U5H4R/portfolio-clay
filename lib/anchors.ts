@@ -58,6 +58,7 @@ export const ALL_PROJECT_SLUGS = [
   'slag-city', // TASK-129
   'shravans-round', // TASK-243
   'urja', // TASK-248
+  'saha',
 ] as const;
 
 export interface RouteInputs {

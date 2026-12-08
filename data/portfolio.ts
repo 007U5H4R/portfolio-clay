@@ -129,4 +129,15 @@ export const portfolioEntries: PortfolioEntry[] = [
     pitchVideo: { provider: "youtube", videoId: "bZbUP3BhXKs" },
     demoVideo: { provider: "youtube", videoId: "cDWf1t08lkQ" },
   },
+  {
+    // Saha; added without a Campfire ticket (unregistered repo, per user instruction).
+    slug: "saha",
+    code: "SH-01",
+    coverLine: "Scan, order, done", cardLine: "A restaurant QR-ordering prototype — scan, browse, order, from the table.", cardLineLong: "A restaurant QR-ordering prototype — guests scan a table's QR to browse and order, staff see the queue. Co-built with Shivali, a month.", nextLine: "Table QR order flow",
+    accent: "rust",
+    meta: "Prototype · private repo",
+    coverArt: "cover-saha",
+    lettering: "rounded",
+    coverGlyph: "QrCode",
+  },
 ];

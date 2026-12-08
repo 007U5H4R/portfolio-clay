@@ -278,6 +278,7 @@ describe("TC-091 · sanity", () => {
         "slag-city",
         "shravans-round",
         "urja",
+        "saha",
       ].sort(),
     );
   });
