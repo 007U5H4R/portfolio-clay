@@ -139,5 +139,8 @@ export const portfolioEntries: PortfolioEntry[] = [
     coverArt: "cover-saha",
     lettering: "rounded",
     coverGlyph: "QrCode",
+    // Tushar 2026-12-09: Saha launch (pitch) https://youtube.com/shorts/-B9pUJCvKdI, demo https://youtu.be/3U6kN4btWiQ.
+    pitchVideo: { provider: "youtube", videoId: "-B9pUJCvKdI" },
+    demoVideo: { provider: "youtube", videoId: "3U6kN4btWiQ" },
   },
 ];
