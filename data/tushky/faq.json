@@ -30,8 +30,8 @@
       "What is his current role?",
       "What are his strongest skills?"
     ],
-    "updatedAt": "2026-10-27",
-    "profileVersion": "v1-0324acde6e9e",
+    "updatedAt": "2026-12-08",
+    "profileVersion": "v1-3884bfc558d9",
     "dependsOn": [
       "profile",
       "experience",
@@ -53,7 +53,7 @@
       "Show me your projects",
       "What have you made"
     ],
-    "answer": "Here's the pack, each with its honest status. TeachSpark is a WhatsApp bot that helps Indian K–12 teachers use AI for real classroom work; it runs as a live pilot on a Twilio sandbox, and its uptime after 9 Sep 2026 is unverified. RailCite is a live assistant that cites Indian Railways circulars or refuses. Nuptis and Velora are two vendor-onboarding products built in one nine-day sprint; he killed Nuptis on day seven, and both run live on mock data. Smaller live builds include Pratyasa and Urja. Campfire Board, a local-first, multi-project dashboard and a personal fork of Backlog.md, is built as a local tool with a hosted live demo. Slag City, an original browser beat-'em-up, and The Shravan's Round, a team-built AI mock PM interview, are live.",
+    "answer": "Here's the pack, each with its honest status. TeachSpark is a WhatsApp bot that helps Indian K–12 teachers use AI for real classroom work; it runs as a live pilot on a Twilio sandbox, and its uptime after 9 Sep 2026 is unverified. RailCite is a live assistant that cites Indian Railways circulars or refuses. Nuptis and Velora are two vendor-onboarding products built in one nine-day sprint; he killed Nuptis on day seven, and both run live on mock data. Smaller live builds include Pratyasa and Urja. Campfire Board, a local-first, multi-project dashboard and a personal fork of Backlog.md, is built as a local tool with a hosted live demo. Slag City, an original browser beat-'em-up, and The Shravan's Round, a team-built AI mock PM interview, are live. Saha, a QR-ordering prototype co-built with Shivali in Dec 2026, is a private-repo prototype.",
     "sources": [
       {
         "label": "TeachSpark",
@@ -78,6 +78,10 @@
       {
         "label": "The Shravan's Round",
         "href": "/work/shravans-round"
+      },
+      {
+        "label": "Saha",
+        "href": "/work/saha"
       }
     ],
     "followUps": [
@@ -85,8 +89,8 @@
       "Tell me about RailCite.",
       "What AI experience does he have?"
     ],
-    "updatedAt": "2026-10-22",
-    "profileVersion": "v1-65a6126c36bd",
+    "updatedAt": "2026-12-08",
+    "profileVersion": "v1-b4bbeb00bdc9",
     "dependsOn": [
       "projects"
     ],
@@ -1040,6 +1044,39 @@
     "profileVersion": "v1-7f659ecd0fe4",
     "dependsOn": [
       "project:bhakti-vilas"
+    ],
+    "reviewed": true
+  },
+  {
+    "id": "saha",
+    "category": "products",
+    "question": "Tell me about Saha.",
+    "aliases": [
+      "What is Saha?",
+      "Explain Saha",
+      "Saha",
+      "Tell me about the QR ordering app",
+      "What is the restaurant ordering prototype?"
+    ],
+    "answer": "Saha is a restaurant QR-ordering prototype: a diner scans a code at the table to browse the menu, order and check status, from their own phone. It grew out of a generic restaurant-ordering assignment brief, with no Saha-specific research or interviews behind it. Tushar co-built it with Shivali in December 2026, splitting PM, design and build between them. It's a private-repo prototype, live at saha-wheat.vercel.app.",
+    "sources": [
+      {
+        "label": "Saha",
+        "href": "/work/saha"
+      },
+      {
+        "label": "Open Saha",
+        "href": "https://saha-wheat.vercel.app"
+      }
+    ],
+    "followUps": [
+      "What products has Tushar built?",
+      "What makes Tushar a product manager?"
+    ],
+    "updatedAt": "2026-12-08",
+    "profileVersion": "v1-574c6b9791a3",
+    "dependsOn": [
+      "project:saha"
     ],
     "reviewed": true
   }

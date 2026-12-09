@@ -34,6 +34,7 @@ const PRODUCT_COVER_IDS = [
   "cover-slag-city", // TASK-129
   "cover-shravans-round", // TASK-243
   "cover-urja", // TASK-248
+  "cover-saha", // personal project, no ticket
 ] as const;
 
 /** TASK-133: the three home Featured Work cut-paper collages (featured-rank order). */
@@ -185,7 +186,7 @@ describe("EVAL-021 — illustration provenance (both ways)", () => {
         "tushky-paws",
       ].sort(),
     );
-    expect(ILLUSTRATIONS.length).toBe(31); // + TASK-243 `cover-shravans-round`, TASK-248 `cover-urja`; TASK-355 removed `cover-cubicle` / `cover-dino-arcade-pwa`
+    expect(ILLUSTRATIONS.length).toBe(32); // + TASK-243 `cover-shravans-round`, TASK-248 `cover-urja`, `cover-saha` (personal project, no ticket); TASK-355 removed `cover-cubicle` / `cover-dino-arcade-pwa`
   });
 
   it("tushky v2 is the 231×280 bandana mascot, ≤ 30 kB, with the Dev-62 alt (TKT-104 r2)", () => {

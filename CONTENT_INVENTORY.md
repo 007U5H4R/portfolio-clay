@@ -286,7 +286,7 @@ Status vocabulary: **VERIFIED** (quoted/derived from a cited artifact) · **DRAF
 
 ---
 
-## 8. Case-study source packs (13)
+## 8. Case-study source packs (14)
 
 > **TASK-249 (Tushar, 2026-10-18):** `cubicle`, `token-toli`, `tegaki`, `dino-arcade-pwa` and `cinematic-portfolio` are unlisted (`listed: false`): off every list (carousel, sitemap, next-project band, Ask answers), their `/work/<slug>` pages still built, reachable by link and `noindex,follow`. `/playground` is retired and redirects to `/projects`.
 
@@ -570,6 +570,17 @@ Field order per pack: slug · name · tagline · category tags · status · role
 - **Dates:** first commit 2026-09-28; last 2026-10-14 → "Sep–Oct 2026".
 - **Video:** launch and demo films to follow (Tushar, 2026-10-18).
 - **Metrics / users:** none recorded — publish none.
+
+### 8.16 `saha` (added 2026-12-08, no ticket — unregistered repo, user chose to skip Campfire process)
+
+- **Name / one line:** Saha — a restaurant QR-ordering prototype. Built from a generic restaurant-ordering assignment brief (`TableTap_Claude_Code_Starter_Pack/docs/PRD.md`, `USER_FLOWS.md`, `ROADMAP.md` — hypothesis-only scaffold, no Saha-specific discovery, interviews or metrics; the brief names no restaurant, segment or real user and explicitly calls its problem statements unvalidated hypotheses).
+- **Users / problem (as framed by the brief, not validated by Tushar or Shivali):** diners navigating QR entry, menu browsing, group ordering, order status and bill splitting; staff needing an order queue; admins needing menu/outlet controls. No field research, interviews or observation were run for Saha — treat the brief's "Research" section as the assignment's own instruction, not completed work.
+- **Built:** live deployment observed at `https://saha-wheat.vercel.app` (Tushar, 2026-12-08) — the only source for what the prototype actually does. Three screenshots captured from the live deployment (hero menu view, guest welcome, staff table view) and saved to `public/media/case-studies/saha/`; no demo video captured.
+- **Role:** co-built with Shivali — "PM, design and build split with Shivali" (Tushar, 2026-12-08). No further division of labor recorded.
+- **Status:** prototype. Repo `https://github.com/teenytinybot/saha`, **private** (`gh repo view teenytinybot/saha`, 2026-12-08 → `isPrivate: true`) → `repoPublic: false`.
+- **Dates:** repo `createdAt`/`pushedAt` both 2026-12-08 — a fresh push, not a reliable build-start signal; actual build window given by Tushar as "this month" → `"2026-12"` / `"Dec 2026"`.
+- **Stack / metrics / artifacts / video / learnings / interviews:** none recorded — publish none. Do not infer or construct any of these from the assignment brief; it is a generic scaffold, not Saha's own evidence.
+- **MISSING:** demo video, any discovery or usage evidence, exact task split with Shivali, PDF case-study content (the attached "Case Study_ Fixing the Restaurant Order Booking Experience.pdf" was confirmed to be the same generic assignment brief, not Saha-specific material).
 
 ---
 
