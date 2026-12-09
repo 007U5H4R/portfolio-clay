@@ -361,7 +361,11 @@ describe("Portfolio data model (spec §5, §21)", () => {
     const urja = products.find((p) => p.id === "urja");
     expect(urja?.pitchVideo).toEqual({ provider: "youtube", videoId: "bZbUP3BhXKs", title: "Urja pitch video", poster: undefined });
     expect(urja?.demoVideo).toEqual({ provider: "youtube", videoId: "cDWf1t08lkQ", title: "Urja product demonstration", poster: undefined });
-    expect(products.filter((p) => !["railcite", "campfire-board", "slag-city", "teachspark", "pratyasa", "bhakti-vilas", "shravans-round", "nuptis", "velora", "urja"].includes(p.id)).every((p) => !p.pitchVideo && !p.demoVideo)).toBe(true);
+    // TASK-361: Saha carries its launch pitch + demo (Tushar 2026-12-09).
+    const saha = products.find((p) => p.id === "saha");
+    expect(saha?.pitchVideo).toEqual({ provider: "youtube", videoId: "-B9pUJCvKdI", title: "Saha pitch video", poster: undefined });
+    expect(saha?.demoVideo).toEqual({ provider: "youtube", videoId: "3U6kN4btWiQ", title: "Saha product demonstration", poster: undefined });
+    expect(products.filter((p) => !["railcite", "campfire-board", "slag-city", "teachspark", "pratyasa", "bhakti-vilas", "shravans-round", "nuptis", "velora", "urja", "saha"].includes(p.id)).every((p) => !p.pitchVideo && !p.demoVideo)).toBe(true);
     // An entry's { provider, videoId } becomes the player's media with the default title (spec §15).
     const withPitch = buildPortfolioProducts(
       [first!],
