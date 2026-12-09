@@ -2667,6 +2667,9 @@ export const urja: Project = {
  * ordering-app assignment brief that names no real restaurant or user and calls its own problem
  * statements unvalidated hypotheses. Live deployment and a private repo exist; no usage metrics,
  * interviews or discovery were run, so none are claimed. CONTENT_INVENTORY §8.16.
+ *
+ * `repoPublic:true` despite the repo staying private, at Tushar's explicit request: the GitHub
+ * button shows regardless (2026-12-09). Visitors who click it will hit GitHub's private-repo page.
  */
 export const saha: Project = {
   slug: "saha",
@@ -2686,7 +2689,7 @@ export const saha: Project = {
   links: {
     live: "https://saha-wheat.vercel.app",
     github: "https://github.com/teenytinybot/saha",
-    repoPublic: false,
+    repoPublic: true,
   },
   hero: {},
   metrics: [],
