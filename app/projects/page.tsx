@@ -1,20 +1,30 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "../styles/home__projects.css";
 import "../styles/projects.css";
 import "../styles/home__projects__work-slug.css";
+import "../styles/builders-ledger.css";
 import { Container } from "@/components/layout/Container";
 import { SceneOpener } from "@/components/paper/SceneOpener";
+import { BuildersLedger, LedgerSkeleton } from "@/components/portfolio/BuildersLedger";
 import { EnterpriseClientWork } from "@/components/portfolio/EnterpriseClientWork";
 import { IndependentProductsShowcase } from "@/components/portfolio/IndependentProductsShowcase";
 import { PortfolioIntro } from "@/components/portfolio/PortfolioIntro";
 import { enterpriseCases } from "@/data/enterprise";
 import { portfolioEntries } from "@/data/portfolio";
 import { projects } from "@/data/projects";
+import { fetchLedger } from "@/lib/github/fetch-ledger";
 import { illustration, type IllustrationId } from "@/lib/illustrations";
 import { buildPortfolioProducts } from "@/lib/portfolio";
 import { OG_PROJECTS_ALT } from "@/lib/og-projects";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
+
+/**
+ * TASK-367: ISR for the Builder's Ledger — the page is regenerated in the background at most every
+ * 12 hours (a literal: Next reads this statically; it equals LEDGER_REVALIDATE_SECONDS).
+ */
+export const revalidate = 43200;
 
 export const metadata: Metadata = buildMetadata({
   title: `Portfolio · ${site.name}`,
@@ -32,9 +42,13 @@ export const metadata: Metadata = buildMetadata({
  *   section#products   PortfolioIntro + IndependentProductsShowcase (media stage · product panel ·
  *                      90s carousel) — expressive, interactive (spec §5–§24)
  *   section#enterprise EnterpriseClientWork — torn seam onto dossier paper, six case files (§25–§42)
+ *   section#builders-ledger BuildersLedger — live GitHub contribution calendar (TASK-367,
+ *                      docs/specs/builders-ledger-design.md)
  *
  * Static by construction (TP1): the showcase reads `?product=` on the client after mount, so the
- * prerendered HTML carries the default product and every carousel cover.
+ * prerendered HTML carries the default product and every carousel cover. The ledger keeps it static:
+ * its GitHub data is fetched on the server at build time and re-fetched by ISR (`revalidate` above),
+ * never from the browser, so the token stays server-side and no API route exists.
  *
  * TASK-127 (fidelity spec §2): the intro is handed to the showcase so the top reads as ONE spread —
  * the intro in the upper-left, the product sheet rising beside it, the stage below, the kraft band
@@ -62,6 +76,26 @@ export default function ProjectsPage() {
         </Container>
       </section>
       <EnterpriseClientWork cases={enterpriseCases} />
+      <Suspense fallback={<LedgerSkeleton />}>
+        <LedgerSection />
+      </Suspense>
     </>
   );
+}
+
+/**
+ * The ledger's data boundary. A failed fetch during a production *revalidation* throws, so Next keeps
+ * serving the last good page — the honest cached fallback, which still shows its own real "Updated"
+ * time. At build time and in dev there is no earlier page to keep, so the error state renders instead.
+ */
+async function LedgerSection() {
+  const result = await fetchLedger();
+  if (
+    result.status === "unavailable" &&
+    process.env.NODE_ENV === "production" &&
+    process.env.NEXT_PHASE !== "phase-production-build"
+  ) {
+    throw new Error(`builders-ledger: GitHub unavailable (${result.reason}); keeping the cached page`);
+  }
+  return <BuildersLedger result={result} />;
 }
