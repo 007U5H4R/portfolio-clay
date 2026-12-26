@@ -10,7 +10,8 @@ import { activeNavHref, allNavItems, navItems } from "@/lib/nav";
 import { THEME_KEY } from "@/lib/theme";
 
 const mockPath = { current: "/" };
-vi.mock("next/navigation", () => ({ usePathname: () => mockPath.current }));
+const mockPush = vi.fn();
+vi.mock("next/navigation", () => ({ usePathname: () => mockPath.current, useRouter: () => ({ push: mockPush }) }));
 
 const FIVE = ["Home", "Experience", "Portfolio", "About", "Certifications"];
 
@@ -56,6 +57,92 @@ describe("PrimaryNav", () => {
     mockPath.current = "/contact";
     render(<PrimaryNav />);
     expect(screen.getAllByRole("link").some((l) => l.hasAttribute("aria-current"))).toBe(false);
+  });
+});
+
+describe("Phoenix Rising (TASK-369): a plain click on Portfolio plays, then navigates", () => {
+  let wide = true;
+  beforeEach(() => {
+    (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    };
+    wide = true;
+    window.matchMedia = ((q: string) => ({
+      matches: q.includes("min-width: 1280px") ? wide : false,
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+    mockPush.mockClear();
+    mockPath.current = "/";
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const portfolio = () => screen.getByRole("link", { name: "Portfolio" });
+  const layer = (c: HTMLElement) => c.querySelector(".nav-flames")!;
+  // A listener above React's root sees the event after every React handler (ours and next/link's) has run.
+  const clickPortfolio = (init: MouseEventInit = {}) => {
+    let prevented = false;
+    const spy = (e: Event) => {
+      prevented = e.defaultPrevented;
+      e.preventDefault(); // jsdom: never let a real navigation start
+    };
+    window.addEventListener("click", spy);
+    fireEvent.click(portfolio(), { button: 0, ...init });
+    window.removeEventListener("click", spy);
+    return prevented;
+  };
+
+  it("intercepts a plain click, plays the sequence, and pushes /projects once after 1100 ms — repeat clicks are ignored", () => {
+    const { container } = render(<PrimaryNav />);
+    expect(clickPortfolio()).toBe(true);
+    expect(layer(container)).toHaveAttribute("data-phoenix");
+    expect(clickPortfolio()).toBe(true);
+    act(() => void vi.advanceTimersByTime(1099));
+    expect(mockPush).not.toHaveBeenCalled();
+    act(() => void vi.advanceTimersByTime(1));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockPush).toHaveBeenCalledWith("/projects");
+    expect(layer(container)).not.toHaveAttribute("data-phoenix");
+  });
+
+  it.each([["metaKey"], ["ctrlKey"], ["shiftKey"], ["altKey"]] as const)("leaves a %s click to the native link", (key) => {
+    const { container } = render(<PrimaryNav />);
+    expect(clickPortfolio({ [key]: true })).toBe(false);
+    expect(layer(container)).not.toHaveAttribute("data-phoenix");
+  });
+
+  it("does nothing special below 1280 px or with reduced motion (the media query fails)", () => {
+    wide = false;
+    const { container } = render(<PrimaryNav />);
+    expect(clickPortfolio()).toBe(false);
+    expect(layer(container)).not.toHaveAttribute("data-phoenix");
+  });
+
+  it("does nothing special when already on /projects", () => {
+    mockPath.current = "/projects";
+    const { container } = render(<PrimaryNav />);
+    expect(clickPortfolio()).toBe(false);
+    expect(layer(container)).not.toHaveAttribute("data-phoenix");
+  });
+
+  it("clears a pending navigation on unmount", () => {
+    const { unmount } = render(<PrimaryNav />);
+    clickPortfolio();
+    unmount();
+    act(() => void vi.advanceTimersByTime(2000));
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("only the Portfolio tab plays it", () => {
+    const { container } = render(<PrimaryNav />);
+    fireEvent.click(screen.getByRole("link", { name: "About" }), { button: 0 });
+    expect(layer(container)).not.toHaveAttribute("data-phoenix");
   });
 });
 

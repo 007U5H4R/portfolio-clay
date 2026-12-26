@@ -7584,3 +7584,108 @@ body:has(.pf-showcase[data-view="detail"]) .ob-root {
     transition: opacity 150ms ease-out;
   }
 }
+
+/* ---- TASK-369: Phoenix Rising — a plain click on the Portfolio tab ----
+   PrimaryNav sets [data-phoenix] on the flame layer for 1100 ms, then navigates. One timeline:
+   1 · 0–250 ms     the flames gather into the centre and fold away
+   2 · 250–550 ms   the phoenix unfolds from the centre flame's base (rotateY + scale from folded)
+   3 · 550–900 ms   it rises, the wings lifting on their shoulder hinges
+   4 · 900–1100 ms  it flies up and out
+   The image carries all the colour; the body and wings are one picture cut by clip-path so the
+   wings can rotate. Transform / opacity only. JS only sets the attribute at ≥ 1280 with motion
+   allowed, and the reduced-motion query below guards it again. */
+.nav-phoenix {
+  position: absolute;
+  bottom: calc(var(--fh) * 0.8);
+  left: 0;
+  height: calc(var(--fh) * 1.35);
+  aspect-ratio: 353 / 400;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform: translateX(-50%) rotateY(88deg) scale(0.3, 0.15);
+}
+.nav-phoenix-part {
+  position: absolute;
+  inset: 0;
+  background: url("/nav/phoenix.webp") no-repeat 50% 50% / 100% 100%;
+}
+.nav-phoenix-part[data-part="body"] {
+  clip-path: polygon(30% 0, 66% 0, 60% 22%, 54% 34%, 56% 52%, 100% 52%, 100% 100%, 0 100%, 0 52%, 38% 52%, 41% 40%, 38% 26%);
+}
+.nav-phoenix-part[data-part="l"] {
+  clip-path: polygon(0 0, 30% 0, 38% 26%, 41% 40%, 38% 52%, 0 52%);
+  transform-origin: 40% 38%;
+  --wing: -1; /* a positive turn lifts the left wing, a negative one the right */
+}
+.nav-phoenix-part[data-part="r"] {
+  clip-path: polygon(66% 0, 100% 0, 100% 52%, 56% 52%, 54% 34%, 60% 22%);
+  transform-origin: 55% 36%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-flames[data-phoenix] .nav-flame {
+    animation: nav-flame-gather 250ms var(--ease-paper) both;
+  }
+  .nav-flames[data-phoenix] .nav-phoenix {
+    animation: nav-phoenix-rise 1100ms linear both;
+  }
+  .nav-flames[data-phoenix] .nav-phoenix-part[data-part="l"],
+  .nav-flames[data-phoenix] .nav-phoenix-part[data-part="r"] {
+    animation: nav-phoenix-wing 1100ms linear both;
+  }
+}
+@keyframes nav-flame-gather {
+  from {
+    opacity: 1;
+    transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r)) rotateY(0deg) scale(1);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-50%) translateX(0px) rotate(0deg) rotateY(70deg) scale(0.45, 0.35);
+  }
+}
+@keyframes nav-phoenix-rise {
+  0%,
+  22.7% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0px) rotateY(88deg) scale(0.3, 0.15);
+    animation-timing-function: var(--ease-paper);
+  }
+  28% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(-50%) translateY(0px) rotateY(0deg) scale(1);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  81.8% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(calc(var(--fh) * -0.15)) rotateY(0deg) scale(1.04);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(calc(var(--fh) * -2.6)) rotateY(0deg) scale(0.8);
+  }
+}
+/* wings: held a touch low while folded, one big lift, a settle, a second lift into the exit */
+@keyframes nav-phoenix-wing {
+  0%,
+  50% {
+    transform: rotate(calc(var(--wing, 1) * 10deg));
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  66% {
+    transform: rotate(calc(var(--wing, 1) * -14deg));
+    animation-timing-function: ease-in-out;
+  }
+  80% {
+    transform: rotate(calc(var(--wing, 1) * 3deg));
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: rotate(calc(var(--wing, 1) * -16deg));
+  }
+}
