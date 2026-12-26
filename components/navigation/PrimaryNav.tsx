@@ -1,12 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type FocusEvent as ReactFocusEvent, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { activeNavHref, navItems } from "@/lib/nav";
 
 /** Keep a scrolled-to tab this far clear of the strip's edges (the right-edge fade is 32 px). */
 const EDGE_CLEARANCE_PX = 40;
+
+/** The tab that grows origami flames on hover / keyboard focus (TASK-369). */
+const FLAME_HREF = "/projects";
+/** The seven flames, centre out: the right side mirrors the left in CSS, so four assets ship. */
+const FLAMES = ["c", "l1", "r1", "l2", "r2", "l3", "r3"] as const;
 
 /**
  * The primary nav (Design.md §4.1; TKT-71, TASK-112): Fraunces 18, ≥ 44 px hit areas, a physical terracotta paper strip
@@ -25,6 +30,46 @@ export function PrimaryNav() {
   const pathname = usePathname();
   const stripRef = useRef<HTMLElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const flamesRef = useRef<HTMLSpanElement>(null);
+
+  /**
+   * Plant the flame layer at the tab's base and unfold it. Attributes + CSS vars only, no React
+   * state, so hovering never re-renders the nav. Measured on every open because the strip below
+   * 1280 scrolls horizontally.
+   */
+  const openFlames = useCallback((tab: HTMLElement) => {
+    const layer = flamesRef.current;
+    const host = layer?.offsetParent;
+    if (!layer || !host) return;
+    const t = tab.getBoundingClientRect();
+    const h = host.getBoundingClientRect();
+    layer.style.setProperty("--fx", `${t.left - h.left + t.width / 2}px`);
+    layer.style.setProperty("--fy", `${t.bottom - h.top}px`);
+    layer.style.setProperty("--fw", `${t.width}px`);
+    layer.setAttribute("data-open", "");
+    tab.setAttribute("data-flames", "");
+  }, []);
+
+  const closeFlames = useCallback((tab: HTMLElement) => {
+    flamesRef.current?.removeAttribute("data-open");
+    tab.removeAttribute("data-flames");
+  }, []);
+
+  const flameHandlers = {
+    onPointerEnter: (event: ReactPointerEvent<HTMLAnchorElement>) => {
+      if (event.pointerType === "mouse" || event.pointerType === "pen") openFlames(event.currentTarget);
+    },
+    onPointerLeave: (event: ReactPointerEvent<HTMLAnchorElement>) => {
+      if (event.currentTarget.matches(":focus-visible")) return;
+      closeFlames(event.currentTarget);
+    },
+    onFocus: (event: ReactFocusEvent<HTMLAnchorElement>) => {
+      if (event.currentTarget.matches(":focus-visible")) openFlames(event.currentTarget);
+    },
+    onBlur: (event: ReactFocusEvent<HTMLAnchorElement>) => {
+      if (!event.currentTarget.matches(":hover")) closeFlames(event.currentTarget);
+    },
+  };
 
   /** Horizontal "nearest" scroll of one tab inside the strip; a no-op when nothing overflows. */
   const reveal = useCallback((tab: HTMLElement | null, behavior: ScrollBehavior) => {
@@ -88,6 +133,7 @@ export function PrimaryNav() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className="header-nav-link focus-ring"
+              {...(item.href === FLAME_HREF ? flameHandlers : {})}
             >
               <span className="nt-shadow" aria-hidden="true" />
               <span className="nt-lift">
@@ -101,6 +147,13 @@ export function PrimaryNav() {
           );
         })}
       </nav>
+      {/* TASK-369: decorative origami flames for the Portfolio tab — a sibling of the nav, so the
+          strip's horizontal scroll (overflow-y: hidden below 1280) never clips them. */}
+      <span ref={flamesRef} className="nav-flames" aria-hidden="true">
+        {FLAMES.map((f) => (
+          <span key={f} className="nav-flame" data-flame={f} />
+        ))}
+      </span>
     </div>
   );
 }

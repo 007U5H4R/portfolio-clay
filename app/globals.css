@@ -4562,7 +4562,8 @@ html[data-theme-vt]::view-transition-group(root) {
 /* ---- one row (≥ 1280): the three zones, brand · tabs · utilities ---- */
 @media (min-width: 1280px) {
   :root {
-    --header-h: 124px;
+    /* TASK-369: +52 px above the tabs so the Portfolio flame crown fits under the viewport top */
+    --header-h: 176px;
   }
   .site-header {
     --nt-h: 56px;
@@ -4578,7 +4579,7 @@ html[data-theme-vt]::view-transition-group(root) {
     grid-template-areas: none;
     column-gap: 20px;
     min-height: calc(var(--header-h) - 1px);
-    padding-block: 14px 34px;
+    padding-block: 66px 34px;
     padding-inline: clamp(24px, 2.4vw, 56px);
   }
   .header-brand,
@@ -7447,5 +7448,139 @@ body:has(.pf-showcase[data-view="detail"]) .ob-root {
   .tour-btn:active,
   .header-tour:active {
     translate: none;
+  }
+}
+
+/* ---- TASK-369: origami flames behind the Portfolio tab ----
+   Seven folded-paper flames (centre combo · inner golden · middle minimal · outer flat; the right
+   side mirrors the left) rise from the tab's base on hover / keyboard focus. PrimaryNav plants the
+   layer at the tab's bottom-centre (--fx/--fy, --fw = tab width) and toggles [data-open]. The layer
+   sits above the header paper and the neighbouring tabs, and the hovered tab lifts above the layer
+   (behind every tab the flames would only show as slivers). At ≥ 1280 the header carries 52 px of
+   extra top room so the crown clears the viewport top.
+   Touch never opens it (pointer-type gate in JS), and the button itself is untouched. */
+.nav-flames {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: var(--fy, 0px);
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  perspective: 600px;
+  --fh: var(--nt-h, 56px);
+  --fu: var(--fw, 108px);
+}
+.header-nav-link[data-flames] {
+  z-index: 2;
+}
+.nav-flame {
+  position: absolute;
+  bottom: calc(var(--fh) * 0.5);
+  left: 0;
+  height: calc(var(--fh) * var(--s));
+  aspect-ratio: var(--ar);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r)) rotateY(78deg) scale(0.35, 0.08);
+  transition:
+    transform 340ms var(--ease-paper) var(--out-delay, 0ms),
+    opacity 220ms ease-out calc(var(--out-delay, 0ms) + 80ms);
+}
+.nav-flame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--img) no-repeat 50% 100% / contain;
+  transform-origin: 50% 100%;
+  scale: var(--mx, 1) 1;
+}
+.nav-flames[data-open] .nav-flame {
+  opacity: 1;
+  transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r)) rotateY(0deg) scale(1);
+  transition:
+    transform 500ms var(--ease-paper) var(--in-delay, 0ms),
+    opacity 160ms ease-out var(--in-delay, 0ms);
+}
+/* centre → out on the way up, out → centre on the way down */
+.nav-flame[data-flame="c"] {
+  --img: url("/nav/flames/combo.webp");
+  --ar: 153 / 360;
+  --s: 1.7;
+  --x: 0;
+  --r: 0deg;
+  --in-delay: 0ms;
+  --out-delay: 90ms;
+}
+.nav-flame[data-flame^="l1"],
+.nav-flame[data-flame^="r1"] {
+  --img: url("/nav/flames/golden.webp");
+  --ar: 214 / 360;
+  --s: 1.4;
+  --x: -0.28;
+  --r: -8deg;
+  --in-delay: 50ms;
+  --out-delay: 60ms;
+}
+.nav-flame[data-flame^="l2"],
+.nav-flame[data-flame^="r2"] {
+  --img: url("/nav/flames/minimal.webp");
+  --ar: 126 / 360;
+  --s: 1.3;
+  --x: -0.46;
+  --r: -18deg;
+  --in-delay: 100ms;
+  --out-delay: 30ms;
+}
+.nav-flame[data-flame^="l3"],
+.nav-flame[data-flame^="r3"] {
+  --img: url("/nav/flames/flat.webp");
+  --ar: 230 / 360;
+  --s: 0.82;
+  --x: -0.56;
+  --r: -38deg;
+  --in-delay: 150ms;
+  --out-delay: 0ms;
+}
+.nav-flame[data-flame^="r"] {
+  --mx: -1;
+}
+.nav-flame[data-flame="r1"] { --x: 0.28; --r: 8deg; }
+.nav-flame[data-flame="r2"] { --x: 0.46; --r: 18deg; }
+.nav-flame[data-flame="r3"] { --x: 0.56; --r: 38deg; }
+/* the crown needs the one-row header (≥ 1280, with its top room); the two-row tiers have none above the tabs */
+@media (max-width: 1279px) {
+  .nav-flames {
+    display: none;
+  }
+}
+/* 1280–1439: narrower tabs, so the outer pair tucks in to keep off the neighbours' labels */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .nav-flame[data-flame^="l3"],
+  .nav-flame[data-flame^="r3"] {
+    --s: 0.7;
+  }
+  .nav-flame[data-flame="l3"] { --x: -0.52; }
+  .nav-flame[data-flame="r3"] { --x: 0.52; }
+}
+/* idle: a slow paper sway, only once open */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-flames[data-open] .nav-flame::before {
+    animation: nav-flame-sway var(--sway, 2.8s) ease-in-out 650ms infinite alternate;
+  }
+  .nav-flame[data-flame="l1"], .nav-flame[data-flame="r2"] { --sway: 3.3s; }
+  .nav-flame[data-flame="r1"], .nav-flame[data-flame="l3"] { --sway: 2.5s; }
+  .nav-flame[data-flame="l2"], .nav-flame[data-flame="r3"] { --sway: 3.7s; }
+}
+@keyframes nav-flame-sway {
+  from { rotate: -2deg; }
+  to { rotate: 2deg; }
+}
+/* reduced motion: no unfold, no sway — a short fade in place */
+@media (prefers-reduced-motion: reduce) {
+  .nav-flame,
+  .nav-flames[data-open] .nav-flame {
+    transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r));
+    transition: opacity 150ms ease-out;
   }
 }
