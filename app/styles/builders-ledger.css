@@ -21,6 +21,8 @@
   --bl-gap: 3px;
   --bl-tile: 12px;
   --bl-rule: color-mix(in oklab, var(--color-navy) 14%, transparent);
+  /* the hover edge: a vibrant gold (note, warmed with rust) rather than the tooltip's terracotta */
+  --bl-hover-gold: color-mix(in oklch, var(--color-note) 75%, var(--color-rust) 25%);
 
   position: relative;
   overflow-x: clip;
@@ -647,7 +649,8 @@
 .bl-tile:hover::after,
 .bl-tile:focus-visible::after {
   box-shadow:
-    inset 0 0 0 1.5px var(--color-terracotta),
+    inset 0 0 0 2px var(--bl-hover-gold),
+    0 0 0 1px var(--bl-hover-gold),
     inset 2px 2px 0 color-mix(in oklab, var(--color-ivory) 50%, transparent);
 }
 .bl-grid[data-live] .bl-tile {
@@ -748,6 +751,8 @@
   background:
     linear-gradient(135deg, color-mix(in oklab, var(--color-navy) 10%, transparent) 0 48%, transparent 52%),
     var(--bl-fill);
+}
+[data-theme="dark"] .bl-tile:not(:hover):not(:focus-visible)::after {
   box-shadow: inset 1px 1px 0 color-mix(in oklab, var(--color-navy) 16%, transparent);
 }
 
