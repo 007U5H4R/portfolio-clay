@@ -1,6 +1,14 @@
 # HANDOFF — Origami Flames + Phoenix Rising (TASK-369)
 
-_Updated 2026-12-28 (shipped)._
+_Updated 2026-12-28 (shipped, including the flames-behind-tab fix). Nothing in progress; safe to start fresh._
+
+## Resume here (fresh session)
+- **State:** everything for TASK-369 is merged and live. Latest `main` = `f4ae803a` (PR #199), prod deployment `dpl_FuErJWt27Ar4VRC22kDPMyXecCx5` READY, serving tusharpathak.com.
+- **Last verified on prod (2026-12-28):** `/` returns 200 with the `.nav-flames` markup; live CSS has `.header-nav-link{z-index:2}` and `.nav-flames` z-index 1; the old `.header-nav-link[data-flames]` rule is gone.
+- **Not verified:** the close animation was never captured mid-transition (tool latency). The user can confirm by hovering Portfolio on prod and moving away.
+- **Dev `/` 500** ("Cannot access Image.isFastener on the server", `components/paper/fastener.ts:25`): filed as Campfire **TASK-370** (bug, P2). Not started.
+- **Cleanup done:** merged branches `task-369/origami-flames-phoenix` and `task-369/flames-behind-tab` deleted (local + remote). This worktree now sits detached on `main`.
+- The session's own cwd is the **Portfolio-origami** worktree (branch `task-360/origami-bloom`, unrelated work with uncommitted changes). Don't touch it for TASK-369.
 
 ## Status
 | Part | State |
@@ -8,7 +16,7 @@ _Updated 2026-12-28 (shipped)._
 | Task A — Builder's Ledger gold hover border (TASK-367) | **Done.** Merged to main (`0d701f96` / `991a7499`), verified on prod. |
 | Flames — 7-flame origami crown on Portfolio hover/focus | **Done.** Shipped with the phoenix in PR #198. |
 | Phoenix — click animation, then navigate | **Done, shipped.** PR #198 (`b2d1fb88` squash-merged → `75ce071f` on `main`), deployed to prod (`dpl_GUbbC7g4QsjzbRiE4zycoJ3rS2tQ`, READY), verified live on `tusharpathak.com` (phoenix + flames markup present). |
-| Fix — flames closed in front of the tab | **Done.** `.header-nav-link { z-index: 2 }` made unconditional (was gated on `[data-flames]`, which JS drops before the ~340 ms close transition ends). Guarded by `tests/unit/nav-flames-stacking.test.ts`. Branch `task-369/flames-behind-tab`. |
+| Fix — flames closed in front of the tab | **Done.** `.header-nav-link { z-index: 2 }` made unconditional (was gated on `[data-flames]`, which JS drops before the ~340 ms close transition ends). Guarded by `tests/unit/nav-flames-stacking.test.ts`. Branch `task-369/flames-behind-tab` → PR #199, squash-merged as `f4ae803a`, prod `dpl_FuErJWt27Ar4VRC22kDPMyXecCx5` READY, live CSS verified. |
 
 ## Where things live
 - Worktree: `/Volumes/E Drive/Dev/Code/Claude/Portfolio-flames`
@@ -73,12 +81,13 @@ User chose **lightweight**: no 11-stage chain, build directly, check in with scr
 ## Existing failures (not caused by this branch, not fixed)
 - **Unit tests:** five files also fail on main (20 tests): tushky-speech-route, tushky-faq-versions, the seo `/projects` og test, band-footer, tushky-voice-infra.
 - **Tracer "min-targets":** 32 home-page content links are 27px tall. It also fails at w768, where nothing changed.
-- **Dev `/` returns 500:** "Cannot access Image.isFastener on the server" (`components/paper/fastener.ts:25`). This also happens on main.
+- **Dev `/` returns 500:** "Cannot access Image.isFastener on the server" (`components/paper/fastener.ts:25`). This also happens on main. Tracked as TASK-370.
 
 ## Next steps
-Shipped. Nothing outstanding on this branch.
-1. Mark Campfire ticket `TASK-369` Done.
-2. Optionally delete the merged branch `task-369/origami-flames-phoenix` (local + remote) once the user confirms it's no longer needed.
+Shipped. Nothing outstanding.
+1. Campfire ticket `TASK-369` is Done (`d9aff9c4`); the #199 fix was a follow-up on the same ticket, no new ticket.
+2. Merged branches deleted (2026-12-28). Next real work: TASK-370.
+- Full `vitest run` is slow (>10 min) and under load reported 63 failures in unrelated files; the four re-run alone (eval-020, forbidden-strings, seo, experience-skills) passed 39/39. Run specific files instead of the whole suite.
 3. Before committing after any tracer run, restore its screenshots: `git checkout -- docs/screenshots/tracer`. Never commit `next-env.d.ts`.
 
 ## Machine rules
