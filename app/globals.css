@@ -7471,7 +7471,10 @@ body:has(.pf-showcase[data-view="detail"]) .ob-root {
   --fh: var(--nt-h, 56px);
   --fu: var(--fw, 108px);
 }
-.header-nav-link[data-flames] {
+/* Always above .nav-flames (z-index: 1), not just while [data-flames] is set — JS drops that
+   attribute the instant the pointer leaves, before the ~340 ms close transition finishes, which
+   let the still-shrinking flame layer paint over the tab for the rest of the close (TASK-369 bug). */
+.header-nav-link {
   z-index: 2;
 }
 .nav-flame {
