@@ -4562,7 +4562,8 @@ html[data-theme-vt]::view-transition-group(root) {
 /* ---- one row (≥ 1280): the three zones, brand · tabs · utilities ---- */
 @media (min-width: 1280px) {
   :root {
-    --header-h: 124px;
+    /* TASK-369: +52 px above the tabs so the Portfolio flame crown fits under the viewport top */
+    --header-h: 176px;
   }
   .site-header {
     --nt-h: 56px;
@@ -4578,7 +4579,7 @@ html[data-theme-vt]::view-transition-group(root) {
     grid-template-areas: none;
     column-gap: 20px;
     min-height: calc(var(--header-h) - 1px);
-    padding-block: 14px 34px;
+    padding-block: 66px 34px;
     padding-inline: clamp(24px, 2.4vw, 56px);
   }
   .header-brand,
@@ -7447,5 +7448,373 @@ body:has(.pf-showcase[data-view="detail"]) .ob-root {
   .tour-btn:active,
   .header-tour:active {
     translate: none;
+  }
+}
+
+/* ---- TASK-369: origami flames behind the Portfolio tab ----
+   Seven folded-paper flames (centre combo · inner golden · middle minimal · outer flat; the right
+   side mirrors the left) rise from the tab's base on hover / keyboard focus. PrimaryNav plants the
+   layer at the tab's bottom-centre (--fx/--fy, --fw = tab width) and toggles [data-open]. The layer
+   sits above the header paper and the neighbouring tabs, and the hovered tab lifts above the layer
+   (behind every tab the flames would only show as slivers). At ≥ 1280 the header carries 52 px of
+   extra top room so the crown clears the viewport top.
+   Touch never opens it (pointer-type gate in JS), and the button itself is untouched. */
+.nav-flames {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: var(--fy, 0px);
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  perspective: 600px;
+  --fh: var(--nt-h, 56px);
+  --fu: var(--fw, 108px);
+}
+.header-nav-link[data-flames] {
+  z-index: 2;
+}
+.nav-flame {
+  position: absolute;
+  bottom: calc(var(--fh) * 0.5);
+  left: 0;
+  height: calc(var(--fh) * var(--s));
+  aspect-ratio: var(--ar);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r)) rotateY(78deg) scale(0.35, 0.08);
+  transition:
+    transform 340ms var(--ease-paper) var(--out-delay, 0ms),
+    opacity 220ms ease-out calc(var(--out-delay, 0ms) + 80ms);
+}
+.nav-flame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--img) no-repeat 50% 100% / contain;
+  transform-origin: 50% 100%;
+  scale: var(--mx, 1) 1;
+}
+.nav-flames[data-open] .nav-flame {
+  opacity: 1;
+  transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r)) rotateY(0deg) scale(1);
+  transition:
+    transform 500ms var(--ease-paper) var(--in-delay, 0ms),
+    opacity 160ms ease-out var(--in-delay, 0ms);
+}
+/* centre → out on the way up, out → centre on the way down */
+.nav-flame[data-flame="c"] {
+  --img: url("/nav/flames/combo.webp");
+  --ar: 153 / 360;
+  --s: 1.7;
+  --x: 0;
+  --r: 0deg;
+  --in-delay: 0ms;
+  --out-delay: 90ms;
+}
+.nav-flame[data-flame^="l1"],
+.nav-flame[data-flame^="r1"] {
+  --img: url("/nav/flames/golden.webp");
+  --ar: 214 / 360;
+  --s: 1.4;
+  --x: -0.28;
+  --r: -8deg;
+  --in-delay: 50ms;
+  --out-delay: 60ms;
+}
+.nav-flame[data-flame^="l2"],
+.nav-flame[data-flame^="r2"] {
+  --img: url("/nav/flames/minimal.webp");
+  --ar: 126 / 360;
+  --s: 1.3;
+  --x: -0.46;
+  --r: -18deg;
+  --in-delay: 100ms;
+  --out-delay: 30ms;
+}
+.nav-flame[data-flame^="l3"],
+.nav-flame[data-flame^="r3"] {
+  --img: url("/nav/flames/flat.webp");
+  --ar: 230 / 360;
+  --s: 0.82;
+  --x: -0.56;
+  --r: -38deg;
+  --in-delay: 150ms;
+  --out-delay: 0ms;
+}
+.nav-flame[data-flame^="r"] {
+  --mx: -1;
+}
+.nav-flame[data-flame="r1"] { --x: 0.28; --r: 8deg; }
+.nav-flame[data-flame="r2"] { --x: 0.46; --r: 18deg; }
+.nav-flame[data-flame="r3"] { --x: 0.56; --r: 38deg; }
+/* the crown needs the one-row header (≥ 1280, with its top room); the two-row tiers have none above the tabs */
+@media (max-width: 1279px) {
+  .nav-flames {
+    display: none;
+  }
+}
+/* 1280–1439: narrower tabs, so the outer pair tucks in to keep off the neighbours' labels */
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .nav-flame[data-flame^="l3"],
+  .nav-flame[data-flame^="r3"] {
+    --s: 0.7;
+  }
+  .nav-flame[data-flame="l3"] { --x: -0.52; }
+  .nav-flame[data-flame="r3"] { --x: 0.52; }
+}
+/* idle: a slow paper sway, only once open */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-flames[data-open] .nav-flame::before {
+    animation: nav-flame-sway var(--sway, 2.8s) ease-in-out 650ms infinite alternate;
+  }
+  .nav-flame[data-flame="l1"], .nav-flame[data-flame="r2"] { --sway: 3.3s; }
+  .nav-flame[data-flame="r1"], .nav-flame[data-flame="l3"] { --sway: 2.5s; }
+  .nav-flame[data-flame="l2"], .nav-flame[data-flame="r3"] { --sway: 3.7s; }
+}
+@keyframes nav-flame-sway {
+  from { rotate: -2deg; }
+  to { rotate: 2deg; }
+}
+/* reduced motion: no unfold, no sway — a short fade in place */
+@media (prefers-reduced-motion: reduce) {
+  .nav-flame,
+  .nav-flames[data-open] .nav-flame {
+    transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r));
+    transition: opacity 150ms ease-out;
+  }
+}
+
+/* ---- TASK-369: Phoenix Rising — a plain click on the Portfolio tab ----
+   PrimaryNav sets [data-phoenix] on the flame layer, holds it 1200 ms, then navigates; the pose
+   holds until the route changes. One timeline (the storyboard, Tushar 2026-12-28):
+   1 · 0–200 ms     ignition: the crown flares, a glow lights under the tab
+   2 · 200–500 ms   emergence: the crown sinks and the phoenix grows up from behind the tab, wings
+                    folded up on their shoulder hinges
+   3 · 500–850 ms   unfold: the wings spread over the neighbouring tabs, a small overshoot
+   4 · 850–1200 ms  full pose: paper bits burst out, the glow peaks, a slow bob
+   Art: Kie.ai, cut into a body and one wing (the right wing mirrors it). The tab (z-index 2) sits
+   over the layer, so the lower body stays behind it. Transform / opacity only. JS only sets the
+   attribute at ≥ 1280 with motion allowed, and the reduced-motion query guards it again. */
+:root {
+  --nav-phx-glow: oklch(0.72 0.18 52 / 0.75);
+  --nav-phx-bit-a: oklch(0.72 0.17 50);
+  --nav-phx-bit-b: oklch(0.93 0.05 82);
+  --nav-phx-bit-c: oklch(0.3 0.06 262);
+}
+[data-theme="dark"] {
+  --nav-phx-glow: oklch(0.74 0.18 55 / 0.75);
+  --nav-phx-bit-c: oklch(0.6 0.16 38);
+}
+.nav-phoenix,
+.nav-phoenix-glow,
+.nav-phoenix-bit {
+  position: absolute;
+  left: 0;
+  opacity: 0;
+}
+.nav-phoenix {
+  bottom: calc(var(--fh) * -0.3);
+  height: calc(var(--fh) * 2.55);
+  aspect-ratio: 1200 / 587;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%);
+}
+.nav-phoenix-body,
+.nav-phoenix-wing {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: no-repeat 0 0 / 100% 100%;
+}
+.nav-phoenix-body {
+  left: 0;
+  width: 100%;
+  background-image: url("/nav/phoenix-body.webp");
+}
+/* hinged at the shoulders (art ≈ 43.4 % / 56.6 % across, 44.6 % down) */
+.nav-phoenix-wing {
+  width: 50%;
+  --side: 1; /* a positive turn lifts the left wing; the right wing turns the other way */
+}
+.nav-phoenix-wing[data-side="l"] {
+  left: 0;
+  transform-origin: 87% 45%;
+}
+.nav-phoenix-wing[data-side="r"] {
+  left: 50%;
+  transform-origin: 13% 45%;
+  --side: -1;
+}
+.nav-phoenix-wing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/nav/phoenix-wing.webp") no-repeat 0 0 / 100% 100%;
+}
+.nav-phoenix-wing[data-side="r"]::before {
+  scale: -1 1;
+}
+/* the glow under the tab: the tab covers its top half, so it reads as light under the underline */
+.nav-phoenix-glow {
+  top: 0;
+  width: calc(var(--fu) * 2.4);
+  height: calc(var(--fh) * 1.2);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--nav-phx-glow), transparent);
+}
+/* paper bits: folded triangles flung out across the wingspan */
+.nav-phoenix-bit {
+  top: 0;
+  width: var(--w, 8px);
+  aspect-ratio: 1;
+  background: var(--c, var(--nav-phx-bit-a));
+  clip-path: polygon(50% 0, 100% 100%, 0 70%);
+  transform: translate(-50%, calc(var(--fh) * -0.6)) scale(0.3);
+}
+.nav-phoenix-bit[data-bit="1"] { --dx: -2.3; --dy: -1.2; --rot: 140deg; --w: 12px; }
+.nav-phoenix-bit[data-bit="2"] { --dx: -1.7; --dy: -1.95; --rot: -80deg; --w: 10px; --c: var(--nav-phx-bit-b); }
+.nav-phoenix-bit[data-bit="3"] { --dx: -1.05; --dy: -0.35; --rot: 60deg; --w: 9px; --c: var(--nav-phx-bit-c); }
+.nav-phoenix-bit[data-bit="4"] { --dx: -2.65; --dy: -0.25; --rot: -150deg; --w: 10px; }
+.nav-phoenix-bit[data-bit="5"] { --dx: -0.65; --dy: -2.05; --rot: 200deg; --w: 9px; }
+.nav-phoenix-bit[data-bit="6"] { --dx: 2.3; --dy: -1.3; --rot: -130deg; --w: 12px; }
+.nav-phoenix-bit[data-bit="7"] { --dx: 1.6; --dy: -1.95; --rot: 90deg; --w: 10px; --c: var(--nav-phx-bit-b); }
+.nav-phoenix-bit[data-bit="8"] { --dx: 1.1; --dy: -0.3; --rot: -70deg; --w: 9px; --c: var(--nav-phx-bit-c); }
+.nav-phoenix-bit[data-bit="9"] { --dx: 2.6; --dy: -0.35; --rot: 160deg; --w: 10px; --c: var(--nav-phx-bit-b); }
+.nav-phoenix-bit[data-bit="10"] { --dx: 0.75; --dy: -2.1; --rot: -210deg; --w: 9px; }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-flames[data-phoenix] .nav-flame {
+    animation: nav-flame-ignite 450ms linear both;
+  }
+  .nav-flames[data-phoenix] .nav-phoenix {
+    animation: nav-phoenix-rise 1200ms linear both;
+  }
+  .nav-flames[data-phoenix] .nav-phoenix-wing {
+    animation: nav-phoenix-wing 1200ms linear both;
+  }
+  .nav-flames[data-phoenix] .nav-phoenix-glow {
+    animation: nav-phoenix-glow 1200ms ease-out both;
+  }
+  .nav-flames[data-phoenix] .nav-phoenix-bit {
+    animation: nav-phoenix-bit 1200ms linear both;
+  }
+  .nav-flames[data-phoenix] .nav-phoenix-bit:nth-of-type(even) {
+    animation-delay: 50ms;
+  }
+}
+/* 0–200 flare, 200–450 sink into the tab */
+@keyframes nav-flame-ignite {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r)) rotateY(0deg) scale(1);
+    animation-timing-function: var(--ease-paper);
+  }
+  44% {
+    opacity: 1;
+    transform: translateX(-50%) translateX(calc(var(--fu) * var(--x))) rotate(var(--r)) rotateY(0deg) scale(1.15);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateX(calc(var(--fu) * var(--x) * 0.4)) rotate(calc(var(--r) * 0.3)) rotateY(0deg) scale(0.6, 0.15);
+  }
+}
+@keyframes nav-phoenix-rise {
+  0%,
+  16.7% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0px) scale(0.45);
+    animation-timing-function: var(--ease-paper);
+  }
+  25% {
+    opacity: 1;
+  }
+  41.7% {
+    transform: translateX(-50%) translateY(0px) scale(0.92);
+    animation-timing-function: var(--ease-paper);
+  }
+  62.5% {
+    transform: translateX(-50%) translateY(calc(var(--fh) * -0.04)) scale(1.02);
+    animation-timing-function: ease-in-out;
+  }
+  70.8% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0px) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  85.4% {
+    transform: translateX(-50%) translateY(calc(var(--fh) * -0.06)) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0px) scale(1);
+  }
+}
+/* folded up and in while it rises, one spread with an overshoot, then a slow beat in the pose */
+@keyframes nav-phoenix-wing {
+  0%,
+  16.7% {
+    transform: rotate(calc(var(--side) * 50deg)) scale(0.4);
+    animation-timing-function: var(--ease-paper);
+  }
+  41.7% {
+    transform: rotate(calc(var(--side) * 44deg)) scale(0.6);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  62.5% {
+    transform: rotate(calc(var(--side) * -6deg)) scale(1.03);
+    animation-timing-function: ease-in-out;
+  }
+  70.8% {
+    transform: rotate(0deg) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  85.4% {
+    transform: rotate(calc(var(--side) * -4deg)) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+}
+@keyframes nav-phoenix-glow {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  16.7% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  41.7% {
+    opacity: 0.6;
+  }
+  70.8% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  100% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+@keyframes nav-phoenix-bit {
+  0%,
+  58% {
+    opacity: 0;
+    transform: translate(-50%, calc(var(--fh) * -0.6)) rotate(0deg) scale(0.3);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  64% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate(calc(-50% + var(--fh) * var(--dx) * 0.88), calc(var(--fh) * var(--dy) * 0.88)) rotate(calc(var(--rot) * 0.8)) scale(1);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--fh) * var(--dx)), calc(var(--fh) * var(--dy))) rotate(var(--rot)) scale(1);
   }
 }

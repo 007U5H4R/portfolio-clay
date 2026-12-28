@@ -90,11 +90,11 @@ test.describe("header tabs (TASK-112)", () => {
     }
   });
 
-  test("header height (TASK-192): one fixed sheet per tier — ~69 px phone (< 640, TASK-224: no tab strip), ~119 px phablet, ~137 px two-row tablet, ~124 px one row at ≥ 1280", async ({ page }) => {
+  test("header height (TASK-192): one fixed sheet per tier — ~69 px phone (< 640, TASK-224: no tab strip), ~119 px phablet, ~137 px two-row tablet, ~176 px one row at ≥ 1280 (TASK-369: room for the Portfolio flame crown)", async ({ page }) => {
     await page.goto("/", { waitUntil: "load" });
     const h = (await page.locator("header[data-site-header]").boundingBox())!.height;
     test.info().annotations.push({ type: "header-height", description: `${width(page)}: ${h}px` });
-    const expected = width(page) < 640 ? 69 : width(page) < 768 ? 119 : width(page) < 1280 ? 137 : 124;
+    const expected = width(page) < 640 ? 69 : width(page) < 768 ? 119 : width(page) < 1280 ? 137 : 176;
     expect(Math.abs(h - expected), `header ${h}px at ${width(page)} vs --header-h ${expected}`).toBeLessThanOrEqual(2);
   });
 });
