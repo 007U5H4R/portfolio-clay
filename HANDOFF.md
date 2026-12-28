@@ -1,18 +1,19 @@
 # HANDOFF — Origami Flames + Phoenix Rising (TASK-369)
 
-_Updated 2026-12-28._
+_Updated 2026-12-28 (shipped)._
 
 ## Status
 | Part | State |
 |---|---|
 | Task A — Builder's Ledger gold hover border (TASK-367) | **Done.** Merged to main (`0d701f96` / `991a7499`), verified on prod. |
-| Flames — 7-flame origami crown on Portfolio hover/focus | **Done, committed + pushed** as `f17e3b44`. No PR yet. |
-| Phoenix — click animation, then navigate | **Rebuilt to the user's storyboard (2026-12-28), committed on this branch, not pushed.** The delegate's first version (`2e519822`) was replaced. No PR. |
+| Flames — 7-flame origami crown on Portfolio hover/focus | **Done.** Shipped with the phoenix in PR #198. |
+| Phoenix — click animation, then navigate | **Done, shipped.** PR #198 (`b2d1fb88` squash-merged → `75ce071f` on `main`), deployed to prod (`dpl_GUbbC7g4QsjzbRiE4zycoJ3rS2tQ`, READY), verified live on `tusharpathak.com` (phoenix + flames markup present). |
+| Fix — flames closed in front of the tab | **Done.** `.header-nav-link { z-index: 2 }` made unconditional (was gated on `[data-flames]`, which JS drops before the ~340 ms close transition ends). Guarded by `tests/unit/nav-flames-stacking.test.ts`. Branch `task-369/flames-behind-tab`. |
 
 ## Where things live
 - Worktree: `/Volumes/E Drive/Dev/Code/Claude/Portfolio-flames`
-- Branch: `task-369/origami-flames-phoenix` (pushed to origin).
-- Campfire ticket: `TASK-369`, In Progress. Put `TASK-369` in every commit message.
+- Branch: `task-369/origami-flames-phoenix` (merged to `main` via PR #198, squash).
+- Campfire ticket: `TASK-369` — mark Done.
 - Kie.ai key: `KIE_AI_API_KEY` in this worktree's gitignored `.env.local`.
   - Load it only with `set -a && source .env.local && set +a`.
   - Never print it or cat the file.
@@ -75,14 +76,10 @@ User chose **lightweight**: no 11-stage chain, build directly, check in with scr
 - **Dev `/` returns 500:** "Cannot access Image.isFastener on the server" (`components/paper/fastener.ts:25`). This also happens on main.
 
 ## Next steps
-1. Wait for the user's verdict on the storyboard phoenix frames.
-2. Iterate with the user on the look and timing if they ask.
-3. When the user asks to ship:
-   - run `git diff main..HEAD --stat` (expected: HANDOFF.md, globals.css, PrimaryNav.tsx, `public/nav/**`, the two e2e specs, the header-nav unit test);
-   - open a PR, then merge and deploy;
-   - verify on prod;
-   - mark TASK-369 Done.
-4. Before committing after any tracer run, restore its screenshots: `git checkout -- docs/screenshots/tracer`. Never commit `next-env.d.ts`.
+Shipped. Nothing outstanding on this branch.
+1. Mark Campfire ticket `TASK-369` Done.
+2. Optionally delete the merged branch `task-369/origami-flames-phoenix` (local + remote) once the user confirms it's no longer needed.
+3. Before committing after any tracer run, restore its screenshots: `git checkout -- docs/screenshots/tracer`. Never commit `next-env.d.ts`.
 
 ## Machine rules
 - Everything goes on the E Drive.
