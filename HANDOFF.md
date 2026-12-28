@@ -1,57 +1,91 @@
 # HANDOFF — Origami Flames + Phoenix Rising (TASK-369)
 
-## Status at handoff
-**Task A (Builder's Ledger gold hover border) — DONE, shipped.**
-PR #197 on `portfolio-clay`, branch `task-368/ledger-hover-border`, merged-ready. Nothing more to do there.
+_Updated 2026-12-28._
 
-**Task B (this worktree) — IN PROGRESS, asset-exploration stage.**
+## Status
+| Part | State |
+|---|---|
+| Task A — Builder's Ledger gold hover border (TASK-367) | **Done.** Merged to main (`0d701f96` / `991a7499`), verified on prod. |
+| Flames — 7-flame origami crown on Portfolio hover/focus | **Done, committed + pushed** as `f17e3b44`. No PR yet. |
+| Phoenix — click animation, then navigate | **Rebuilt to the user's storyboard (2026-12-28), committed on this branch, not pushed.** The delegate's first version (`2e519822`) was replaced. No PR. |
 
 ## Where things live
 - Worktree: `/Volumes/E Drive/Dev/Code/Claude/Portfolio-flames`
-- Branch: `task-369/origami-flames-phoenix` (tracking `origin/main`)
-- Campfire ticket: `TASK-369` in `Portfolio-clay/backlog/tasks/`, status **In Progress**
-- Kie.ai key: already written to this worktree's gitignored `.env.local` as `KIE_AI_API_KEY` (verified `.gitignore:27 .env*` covers it). Don't re-request it from the user — it's already there.
+- Branch: `task-369/origami-flames-phoenix` (pushed to origin).
+- Campfire ticket: `TASK-369`, In Progress. Put `TASK-369` in every commit message.
+- Kie.ai key: `KIE_AI_API_KEY` in this worktree's gitignored `.env.local`.
+  - Load it only with `set -a && source .env.local && set +a`.
+  - Never print it or cat the file.
+- Scratch folder: `/Volumes/E Drive/Dev/.scratch/origami-flames/`. Phoenix frames go in `.../phoenix/`.
+- The shell cwd resets to Portfolio-origami after each Bash call. Prefix every command with `cd "/Volumes/E Drive/Dev/Code/Claude/Portfolio-flames" && …`.
 
-## Process note
-User explicitly chose **"Lightweight: just build it"** for Task B — skip the formal 11-stage build-workflow chain, build directly, check in with screenshots. Asset source is explicitly **Kie.ai** (user's own instruction, reconfirmed twice), not Higgsfield/ElevenLabs/hand-built SVG.
+## Process
+User chose **lightweight**: no 11-stage chain, build directly, check in with screenshots. Assets come from **Kie.ai** (`nano-banana-3`, transparent background, 4 credits/image).
+- Create a job: `POST https://api.kie.ai/api/v1/jobs/createTask`.
+- Poll it: `GET https://api.kie.ai/api/v1/jobs/recordInfo?taskId=…`.
 
-## Kie.ai integration (validated, working)
-- Endpoint: `POST https://api.kie.ai/api/v1/jobs/createTask`, model `nano-banana-3`, body:
-  ```json
-  { "model": "nano-banana-3", "input": { "prompt": "...", "aspect_ratio": "9:16", "resolution": "1K", "background": "transparent" } }
-  ```
-- Poll: `GET https://api.kie.ai/api/v1/jobs/recordInfo?taskId=<id>` with the same `Authorization: Bearer $KIE_AI_API_KEY` header, until `data.state` is `success` or `fail`. Result PNG URL is at `data.resultJson.resultUrls[0]` (resultJson is a JSON-encoded string, parse twice).
-- Generation takes **~2–6 minutes per image** — always poll in a backgrounded Bash command, never block the foreground on it.
-- Confirmed real alpha-channel transparency (not just RGBA-opaque) via PIL histogram check.
-- Cost: 4 credits per generation.
+## Flames: user decisions (frozen)
+- **Layout:** 7 symmetrical flames.
+  - Centre: combo.
+  - Inner pair: golden.
+  - Middle pair: minimal.
+  - Outer pair: flat.
+  - Right side mirrored; same in light and dark.
+- **Look:** matches the user's reference, a crown above the tab with the bases hidden behind Portfolio.
+  - The outer flames angle over the neighbouring tabs but stay clear of their labels.
+- **Header room:** the crown stays full size; the header grows.
+  - At ≥1280 `--header-h` is **176px** (was 124), with `.site-header-row` padding `66px 34px`.
+  - Below 1280 the flames are hidden: the header wraps to two rows there and has no room.
 
-## Where we are in the asset exploration
-First test render (original "more photoreal/3D-shaded" style) already downloaded and shown to the user:
-`/Volumes/E Drive/Dev/.scratch/origami-flames/test-flame-01.png`
+## Flames: implementation
+- `components/navigation/PrimaryNav.tsx`
+  - Constants: `FLAME_HREF`, `FLAMES`.
+  - `openFlames` / `closeFlames` set `--fx`, `--fy`, `--fw`, plus `data-open` on the layer and `data-flames` on the tab.
+  - Pointer handlers apply to mouse and pen only; focus handlers apply to focus-visible only.
+  - The aria-hidden `.nav-flames` layer is rendered after `</nav>`.
+- `app/globals.css`
+  - The flame block starts at about line 7453.
+  - The 176px header rule is at about line 4563.
+  - Per-flame values are set through `--s`, `--x` and `--r`. There is an override for 1280–1439, a ±2° idle sway, and a 150ms fade-only path for reduced motion.
+- Assets: `public/nav/flames/{combo,golden,minimal,flat}.webp`.
+- Tests updated for the 176px header: `tests/e2e/header-tabs.spec.ts` and `tests/e2e/tracer.spec.ts`.
 
-User asked to see **2–3 more style variants** before committing to a direction. Three parallel generations were kicked off with different prompt directions:
-| name | task ID | direction |
-|---|---|---|
-| flat | `aa630b11a6cf4ab165edd8800c5cac58` | fully flat 2D vector-style, hard facets, no shading |
-| golden | `0f34bef58ea441f18bc69e28f3c6a311` | low-poly, golden-ochre/rust, subtle paper-grain + soft shading |
-| minimal | `809c9fc63c680233779066c947aa8b51` | very few large folds, terracotta/ivory, architectural/minimal |
+## Verified
+- Typecheck, lint and `pnpm build` pass.
+- e2e:
+  - header-tabs passes at w1440 and w1024.
+  - layout passes at w1440.
+  - tracer w1440 passes, including the 176px height test, except the min-targets test (an existing failure, listed below).
+- On a prod build, keyboard Tab/blur and mouse hover/leave open and close the flames.
+- Visual checks at 1440 and 1280, light and dark. Screenshots:
+  - `v6full-light.png`
+  - `v6full-dark.png`
+  - `w1280-dark.png`
 
-A background poll loop (bash) was writing results to `/tmp/kie_result_<name>.json` as each finished. **At handoff, only `flat` had completed** (`state: success`); `golden` and `minimal` were likely still generating — by the time you resume they're probably done (these are 2–6 min jobs). `/tmp` is on the internal disk and may have been cleared — if the result files are gone, just re-poll by task ID above, or regenerate if the task IDs have expired (Kie.ai tasks don't live forever).
+## Phoenix: user decisions (frozen, from the storyboard)
+- Phases: idle → ignition (0–200ms, the flames flare and sink) → emergence (200–500ms, the phoenix grows from behind the tab with a glow) → wing unfold (500–850ms) → full pose (850–1200ms, paper bits burst, glow under the underline).
+- Wingspan about 3 tabs (it covers Experience and About). No fly-out: the pose holds, the route changes at 1200ms, and the pose clears when the new route mounts (or after 2.5s).
+- Art: Kie.ai `nano-banana-3`, cut into `public/nav/phoenix-body.webp` and `public/nav/phoenix-wing.webp` (left wing; the right is mirrored in CSS). Wings rotate from the shoulder.
+- Only ≥ 1280px with motion allowed. Reduced motion, cmd/ctrl-click and narrower screens navigate straight away.
+- Frames: `/Volumes/E Drive/Dev/.scratch/origami-flames/phoenix2/sheet.png` (100/350/700/1100ms, light + dark). Capture script: `.../phoenix2/scripts/capture.cjs`.
 
-### Next immediate step
-1. Poll/fetch the `golden` and `minimal` results (or re-poll if `/tmp` got swept), download each PNG into `/Volumes/E Drive/Dev/.scratch/origami-flames/`, and show the user all 3 variants side by side.
-2. User picks a direction (or asks for more iteration).
-3. Already decided: **Phoenix artwork = one static PNG, animated via CSS** (not multiple per-phase frames) — so once flame style is locked, generate one detailed origami-phoenix PNG in the same chosen style, then build the hover-flames (7–11 elements, 450–700ms unfold / idle sway / 300–450ms fold-back) and the click Phoenix Rising (900–1200ms, 4-phase CSS animation) in code.
+## Existing failures (not caused by this branch, not fixed)
+- **Unit tests:** five files also fail on main (20 tests): tushky-speech-route, tushky-faq-versions, the seo `/projects` og test, band-footer, tushky-voice-infra.
+- **Tracer "min-targets":** 32 home-page content links are 27px tall. It also fails at w768, where nothing changed.
+- **Dev `/` returns 500:** "Cannot access Image.isFastener on the server" (`components/paper/fastener.ts:25`). This also happens on main.
 
-## Reminders carried from the original brief (unchanged)
-- Preserve existing Portfolio nav button geometry/typography/underline/folded-corner/position exactly.
-- Use only existing design tokens for anything non-photographic (e.g. any CSS-drawn glow/shadow colors).
-- Both light and dark theme variants.
-- Strict z-index layering so flames/phoenix never cover unrelated UI.
-- Full accessibility (reduced-motion fallback, doesn't trap focus, doesn't interfere with keyboard nav to the Portfolio link).
-- Deliverable: screenshots/recordings of the 6 states (nav idle, hover-unfold, hover-idle-sway, hover-fold-back, click-phoenix in progress, post-navigation) in both themes, before PR.
+## Next steps
+1. Wait for the user's verdict on the storyboard phoenix frames.
+2. Iterate with the user on the look and timing if they ask.
+3. When the user asks to ship:
+   - run `git diff main..HEAD --stat` (expected: HANDOFF.md, globals.css, PrimaryNav.tsx, `public/nav/**`, the two e2e specs, the header-nav unit test);
+   - open a PR, then merge and deploy;
+   - verify on prod;
+   - mark TASK-369 Done.
+4. Before committing after any tracer run, restore its screenshots: `git checkout -- docs/screenshots/tracer`. Never commit `next-env.d.ts`.
 
-## Resume command (paste after `/clear`)
-```
-Resume TASK-369 (Origami Flames + Phoenix Rising) from /Volumes/E Drive/Dev/Code/Claude/Portfolio-flames/HANDOFF.md. Fetch the pending "golden" and "minimal" Kie.ai style-variant results (task IDs in the handoff), show all 3 variants to me, and continue from there.
-```
+## Machine rules
+- Everything goes on the E Drive.
+- Playwright env: `PLAYWRIGHT_BROWSERS_PATH="/Volumes/E Drive/Dev/.cache/ms-playwright"` and `TMPDIR="/Volumes/E Drive/Dev/.scratch/tmp"`.
+- Split e2e runs per spec and project, each on its own `PW_BASE_URL` port, and run them in parallel.
+- Give each parallel run its own `--output` folder. Runs that share `test-results/` wipe each other's artefacts and fail with ENOENT (2026-12-28).

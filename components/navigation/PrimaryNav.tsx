@@ -19,10 +19,14 @@ const EDGE_CLEARANCE_PX = 40;
 const FLAME_HREF = "/projects";
 /** The seven flames, centre out: the right side mirrors the left in CSS, so four assets ship. */
 const FLAMES = ["c", "l1", "r1", "l2", "r2", "l3", "r3"] as const;
-/** The phoenix image, split so the wings can lift: a static body and two wings hinged at the shoulders. */
-const PHOENIX_PARTS = ["body", "l", "r"] as const;
-/** Phoenix Rising (TASK-369): gather → unfold → rise → fly off, then navigate. Matches the CSS keyframes. */
-const PHOENIX_MS = 1100;
+/** The phoenix's wings, hinged at the shoulders: one Kie.ai wing image, mirrored for the right. */
+const PHOENIX_WINGS = ["l", "r"] as const;
+/** Paper bits flung out in the full pose; each has its own vector in CSS. */
+const PHOENIX_BITS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] as const;
+/** Phoenix Rising (TASK-369): ignite → emerge → unfold → full pose, then navigate. Matches the CSS keyframes. */
+const PHOENIX_MS = 1200;
+/** If the route never changes after the push, drop the held pose after this long anyway. */
+const PHOENIX_HOLD_MS = 2500;
 /** Where the crown (and so the phoenix) exists: the one-row header, with motion allowed. */
 const PHOENIX_MQ = "(min-width: 1280px) and (prefers-reduced-motion: no-preference)";
 
@@ -46,6 +50,17 @@ export function PrimaryNav() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const flamesRef = useRef<HTMLSpanElement>(null);
   const phoenixTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Clears the phoenix off the layer; set while a sequence plays or holds. */
+  const phoenixEnd = useRef<(() => void) | null>(null);
+
+  /** Stop the sequence wherever it is: cancel the pending push (or hold), drop the pose. */
+  const stopPhoenix = useCallback(() => {
+    if (phoenixTimer.current) clearTimeout(phoenixTimer.current);
+    phoenixTimer.current = null;
+    const end = phoenixEnd.current;
+    phoenixEnd.current = null;
+    end?.();
+  }, []);
 
   /**
    * Plant the flame layer at the tab's base and unfold it. Attributes + CSS vars only, no React
@@ -87,7 +102,8 @@ export function PrimaryNav() {
     /**
      * Phoenix Rising: a plain primary click (or Enter, which fires one) plays the sequence, then
      * navigates. Modified clicks, reduced motion, < 1280, and the page we're already on keep the
-     * native link. Repeat clicks while it plays are swallowed.
+     * native link. Repeat clicks while it plays are swallowed. The pose holds after the push until
+     * the route changes; a route change mid-sequence (Back, another link) cancels the push.
      */
     onClick: (event: ReactMouseEvent<HTMLAnchorElement>) => {
       if (event.defaultPrevented || event.button !== 0) return;
@@ -102,22 +118,20 @@ export function PrimaryNav() {
       const tab = event.currentTarget;
       openFlames(tab);
       layer.setAttribute("data-phoenix", "");
-      phoenixTimer.current = setTimeout(() => {
-        phoenixTimer.current = null;
-        // The phoenix spent the crown: close it with the sequence, or it would snap back open.
+      // The phoenix spent the crown: close it with the pose, or it would snap back open.
+      phoenixEnd.current = () => {
         layer.removeAttribute("data-phoenix");
         closeFlames(tab);
+      };
+      phoenixTimer.current = setTimeout(() => {
         router.push(FLAME_HREF);
+        phoenixTimer.current = setTimeout(stopPhoenix, PHOENIX_HOLD_MS);
       }, PHOENIX_MS);
     },
   };
 
-  useEffect(
-    () => () => {
-      if (phoenixTimer.current) clearTimeout(phoenixTimer.current);
-    },
-    [],
-  );
+  // Any route change (the push landing, or Back / another link mid-sequence) and unmount end it.
+  useEffect(() => stopPhoenix, [pathname, stopPhoenix]);
 
   /** Horizontal "nearest" scroll of one tab inside the strip; a no-op when nothing overflows. */
   const reveal = useCallback((tab: HTMLElement | null, behavior: ScrollBehavior) => {
@@ -201,11 +215,16 @@ export function PrimaryNav() {
         {FLAMES.map((f) => (
           <span key={f} className="nav-flame" data-flame={f} />
         ))}
+        <span className="nav-phoenix-glow" />
         <span className="nav-phoenix">
-          {PHOENIX_PARTS.map((p) => (
-            <span key={p} className="nav-phoenix-part" data-part={p} />
+          {PHOENIX_WINGS.map((s) => (
+            <span key={s} className="nav-phoenix-wing" data-side={s} />
           ))}
+          <span className="nav-phoenix-body" />
         </span>
+        {PHOENIX_BITS.map((b) => (
+          <span key={b} className="nav-phoenix-bit" data-bit={b} />
+        ))}
       </span>
     </div>
   );

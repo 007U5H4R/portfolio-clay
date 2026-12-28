@@ -98,17 +98,44 @@ describe("Phoenix Rising (TASK-369): a plain click on Portfolio plays, then navi
     return prevented;
   };
 
-  it("intercepts a plain click, plays the sequence, and pushes /projects once after 1100 ms — repeat clicks are ignored", () => {
-    const { container } = render(<PrimaryNav />);
+  it("intercepts a plain click, plays the sequence, and pushes /projects once after 1200 ms — repeat clicks are ignored", () => {
+    const { container, rerender } = render(<PrimaryNav />);
     expect(clickPortfolio()).toBe(true);
     expect(layer(container)).toHaveAttribute("data-phoenix");
     expect(clickPortfolio()).toBe(true);
-    act(() => void vi.advanceTimersByTime(1099));
+    act(() => void vi.advanceTimersByTime(1199));
     expect(mockPush).not.toHaveBeenCalled();
     act(() => void vi.advanceTimersByTime(1));
     expect(mockPush).toHaveBeenCalledTimes(1);
     expect(mockPush).toHaveBeenCalledWith("/projects");
+    // The pose holds (and clicks stay swallowed) until the route actually changes.
+    expect(layer(container)).toHaveAttribute("data-phoenix");
+    expect(clickPortfolio()).toBe(true);
+    mockPath.current = "/projects";
+    rerender(<PrimaryNav />);
     expect(layer(container)).not.toHaveAttribute("data-phoenix");
+    expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
+  it("drops the held pose after 2.5 s if the route never changes", () => {
+    const { container } = render(<PrimaryNav />);
+    clickPortfolio();
+    act(() => void vi.advanceTimersByTime(1200 + 2499));
+    expect(layer(container)).toHaveAttribute("data-phoenix");
+    act(() => void vi.advanceTimersByTime(1));
+    expect(layer(container)).not.toHaveAttribute("data-phoenix");
+  });
+
+  // Regression: Back / another link mid-sequence used to be overridden by the late push to /projects.
+  it("a route change mid-sequence cancels the push and drops the pose", () => {
+    const { container, rerender } = render(<PrimaryNav />);
+    clickPortfolio();
+    act(() => void vi.advanceTimersByTime(600));
+    mockPath.current = "/contact";
+    rerender(<PrimaryNav />);
+    expect(layer(container)).not.toHaveAttribute("data-phoenix");
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it.each([["metaKey"], ["ctrlKey"], ["shiftKey"], ["altKey"]] as const)("leaves a %s click to the native link", (key) => {
